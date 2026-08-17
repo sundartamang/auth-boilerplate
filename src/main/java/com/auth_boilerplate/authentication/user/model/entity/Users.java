@@ -18,7 +18,6 @@ import java.util.Collections;
 @Setter
 @ToString
 public class Users implements UserDetails {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
@@ -28,15 +27,13 @@ public class Users implements UserDetails {
     private String email;
     @Column(nullable = false)
     private String password;
+    
+    @Column(nullable = false)
+    private String role = "ROLE_USER";
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return Collections.singleton(new SimpleGrantedAuthority("USER"));
-    }
-
-    @Override
-    public String getPassword() {
-        return this.password;
+        return Collections.singleton(new SimpleGrantedAuthority(this.role));
     }
 
     @Override
