@@ -52,7 +52,7 @@ public class UserServiceImpl implements UserService {
         }
 
         Users user = userMapper.toEntity(userDto);
-        user.setPassword(passwordEncoder.encode(userDto.getPassword()));
+        user.setPassword(encoder.encode(userDto.getPassword()));
 
         Users savedUser = userRepo.save(user);
         log.info("[SERVICE] registerNewUser — user persisted with id: {} email: {}", savedUser.getId(), savedUser.getEmail());
@@ -67,7 +67,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public UsersDTO createUser(UsersDTO userDto) {
         Users user = userMapper.toEntity(userDto);
-        user.setPassword(passwordEncoder.encode(userDto.getPassword()));
+        user.setPassword(encoder.encode(userDto.getPassword()));
 
         Users savedUser = userRepo.save(user);
         log.info("[SERVICE] createUser — user persisted with id: {} email: {}", savedUser.getId(), savedUser.getEmail());
@@ -91,7 +91,7 @@ public class UserServiceImpl implements UserService {
         }
 
         if (userDto.getPassword() != null && !userDto.getPassword().isEmpty()) {
-            user.setPassword(passwordEncoder.encode(userDto.getPassword()));
+            user.setPassword(encoder.encode(userDto.getPassword()));
         }
 
         Users updatedUser = userRepo.save(user);
