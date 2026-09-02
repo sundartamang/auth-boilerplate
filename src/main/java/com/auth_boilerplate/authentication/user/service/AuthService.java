@@ -6,6 +6,7 @@ import com.auth_boilerplate.authentication.user.mapper.UserMapper;
 import com.auth_boilerplate.authentication.user.model.dto.UsersDTO;
 import com.auth_boilerplate.authentication.user.model.entity.Users;
 import com.auth_boilerplate.authentication.user.repository.UserRepo;
+import com.auth_boilerplate.exception.AuthenticationFailedException;
 import com.auth_boilerplate.exception.InvalidDataException;
 import com.auth_boilerplate.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -94,7 +95,7 @@ public class AuthService {
 
         } catch (BadCredentialsException e) {
             log.warn("Authentication failed for user: {}", username);
-            throw new InvalidDataException("Invalid username or password");
+            throw new AuthenticationFailedException("Invalid username or password");
         }
     }
 }

@@ -1,5 +1,7 @@
 package com.auth_boilerplate.authentication.auth;
 
+import com.auth_boilerplate.authentication.payloads.JwtAuthRequest;
+import com.auth_boilerplate.authentication.payloads.JwtAuthResponse;
 import com.auth_boilerplate.authentication.user.facade.UserFacade;
 import com.auth_boilerplate.authentication.user.model.dto.UsersDTO;
 import com.auth_boilerplate.common.BaseResponse;
@@ -32,13 +34,24 @@ public class AuthController {
     private final UserFacade userFacade;
 
     /**
+     * Authenticates a user and generates a JWT.
+     *
+     * @param request the login credentials
+     * @return 200 OK with the JWT token and user info wrapped in {@link BaseResponse}
+     */
+    @PostMapping("/login")
+    public ResponseEntity<BaseResponse<JwtAuthResponse>> loginUser(@Valid @RequestBody JwtAuthRequest request) {
+        return ResponseBuilder.build(userFacade.loginUser(request));
+    }
+
+    /**
      * Registers a new user account.
      *
      * @param userDto the registration payload — validated by Bean Validation
      * @return 201 Created with the saved user data wrapped in {@link BaseResponse}
      */
     @PostMapping("/register")
-    public ResponseEntity<BaseResponse<UsersDTO>> registerUser(@RequestBody UsersDTO userDto) {
+    public ResponseEntity<BaseResponse<UsersDTO>> registerUser(@Valid @RequestBody UsersDTO userDto) {
         return ResponseBuilder.build(userFacade.registerNewUser(userDto));
     }
 }

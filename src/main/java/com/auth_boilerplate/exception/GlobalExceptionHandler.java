@@ -56,6 +56,16 @@ public class GlobalExceptionHandler {
                         .build());
     }
 
+    @ExceptionHandler(AuthenticationFailedException.class)
+    public ResponseEntity<BaseResponse<Void>> handleAuthenticationFailedException(AuthenticationFailedException ex) {
+        log.warn("AuthenticationFailedException: {}", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(BaseResponse.<Void>builder()
+                        .code(HttpStatus.UNAUTHORIZED.value())
+                        .message(ex.getMessage())
+                        .build());
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<BaseResponse<Map<String, String>>> handleValidationException(MethodArgumentNotValidException ex) {
         Map<String, String> errors = new HashMap<>();

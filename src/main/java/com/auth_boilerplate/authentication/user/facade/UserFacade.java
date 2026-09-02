@@ -1,7 +1,10 @@
 package com.auth_boilerplate.authentication.user.facade;
 
+import com.auth_boilerplate.authentication.payloads.JwtAuthRequest;
+import com.auth_boilerplate.authentication.payloads.JwtAuthResponse;
 import com.auth_boilerplate.authentication.user.mapper.UserMapper;
 import com.auth_boilerplate.authentication.user.model.dto.UsersDTO;
+import com.auth_boilerplate.authentication.user.service.AuthService;
 import com.auth_boilerplate.authentication.user.service.UserService;
 import com.auth_boilerplate.common.BaseResponse;
 import com.auth_boilerplate.exception.InvalidDataException;
@@ -30,6 +33,7 @@ import java.util.List;
 public class UserFacade {
 
     private final UserService userService;
+    private final AuthService authService;
     private final UserMapper userMapper;
 
     // -------------------------------------------------------------------------
@@ -47,11 +51,7 @@ public class UserFacade {
      */
     @Transactional
     public BaseResponse<UsersDTO> registerNewUser(UsersDTO usersDTO) {
-        log.info("[FACADE] registerNewUser — use-case started");
-
-        // Validate input before delegating to the service
-        validateUserDto(usersDTO, "registerNewUser");
-        log.debug("[FACADE] registerNewUser — input validated for email: {}", usersDTO.getEmail());
+        log.info("[FACADE] registerNewUser — use-case started for email: {}", usersDTO.getEmail());
 
         UsersDTO saved = userService.registerNewUser(usersDTO);
 
@@ -60,6 +60,34 @@ public class UserFacade {
                 .code(HttpStatus.CREATED.value())
                 .message("User registered successfully")
                 .data(saved)
+                .build();
+    }
+
+    // -------------------------------------------------------------------------
+    // Login
+    // -------------------------------------------------------------------------
+
+    /**
+     * Authenticates a user and returns a JWT token.
+     *
+     * @param request the login payload
+     * @return standardized response containing the JWT and user info
+     */
+    public BaseResponse<JwtAuthResponse> loginUser(JwtAuthRequest request) {
+        log.info("[FACADE] loginUser — use-case started for username: {}", request.getUsername());
+
+        if (request.getUsername() == null || request.getPassword() == null) {
+            log.warn("[FACADE] loginUser — missing credentials");
+            throw new InvalidDataException("Username and password are required");
+        }
+
+        JwtAuthResponse response = authService.authenticateUser(request);
+
+        log.info("[FACADE] loginUser — use-case completed successfully for username: {}", request.getUsername());
+        return BaseResponse.<JwtAuthResponse>builder()
+                .code(HttpStatus.OK.value())
+                .message("Login successful")
+                .data(response)
                 .build();
     }
 
@@ -75,10 +103,7 @@ public class UserFacade {
      */
     @Transactional
     public BaseResponse<UsersDTO> createUser(UsersDTO usersDTO) {
-        log.info("[FACADE] createUser — use-case started");
-
-        validateUserDto(usersDTO, "createUser");
-        log.debug("[FACADE] createUser — input validated for email: {}", usersDTO.getEmail());
+        log.info("[FACADE] createUser — use-case started for email: {}", usersDTO.getEmail());
 
         UsersDTO created = userService.createUser(usersDTO);
 
@@ -204,24 +229,4 @@ public class UserFacade {
                 .build();
     }
 
-    // -------------------------------------------------------------------------
-    // Private helpers
-    // -------------------------------------------------------------------------
-
-    /**
-     * Shared guard for operations that require a non-null DTO with a valid email.
-     *
-     * @param dto       the DTO to validate
-     * @param operation the calling operation name, used in the log message
-     */
-    private void validateUserDto(UsersDTO dto, String operation) {
-        if (dto == null) {
-            log.warn("[FACADE] {} — user payload is null", operation);
-            throw new InvalidDataException("User data cannot be null");
-        }
-        if (dto.getEmail() == null || dto.getEmail().isBlank()) {
-            log.warn("[FACADE] {} — email is missing in payload", operation);
-            throw new InvalidDataException("Email cannot be null or blank");
-        }
-    }
 }

@@ -40,6 +40,12 @@ public class SecurityConfig {
      */
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
+    /*
+     * Custom handlers for Spring Security exceptions.
+     */
+    private final CustomAuthenticationEntryPoint authenticationEntryPoint;
+    private final CustomAccessDeniedHandler accessDeniedHandler;
+
 
     /*
      * Main Spring Security configuration.
@@ -79,6 +85,14 @@ public class SecurityConfig {
                          */
                         .anyRequest()
                         .authenticated()
+                )
+                /*
+                 * Handle Spring Security exceptions with our custom handlers
+                 * to ensure a standardized JSON response format.
+                 */
+                .exceptionHandling(exception -> exception
+                        .authenticationEntryPoint(authenticationEntryPoint)
+                        .accessDeniedHandler(accessDeniedHandler)
                 )
                 /*
                  * Run our JWT filter before Spring Security's
